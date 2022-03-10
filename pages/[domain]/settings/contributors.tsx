@@ -4,7 +4,6 @@ import { setTitle } from 'hooks/usePageTitle';
 import { useUser } from 'hooks/useUser';
 import { useCurrentSpace } from 'hooks/useCurrentSpace';
 import InviteLinkList from 'components/settings/InviteLinks';
-import TokenGateList from 'components/settings/TokenGates';
 import ContributorList from 'components/settings/ContributorList';
 import isSpaceAdmin from 'lib/users/isSpaceAdmin';
 
@@ -22,7 +21,6 @@ export default function ContributorSettings () {
   return (
     <>
       <InviteLinkList isAdmin={isAdmin} spaceId={space.id} />
-      <TokenGateList isAdmin={isAdmin} spaceId={space.id} />
       <ContributorList isAdmin={isAdmin} spaceId={space.id} spaceOwner={space.createdBy} />
     </>
   );
