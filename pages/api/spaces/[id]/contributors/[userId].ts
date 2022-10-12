@@ -12,12 +12,12 @@ const handler = nc<NextApiRequest, NextApiResponse>({ onError, onNoMatch });
 
 handler
   .use(requireSpaceMembership({ adminOnly: false, spaceIdKey: 'id' }))
-  .delete(deleteContributor)
+  .delete(deleteMember)
   .use(requireSpaceMembership({ adminOnly: true, spaceIdKey: 'id' }))
   .use(requireKeys(['isAdmin'], 'body'))
-  .put(updateContributor);
+  .put(updateMember);
 
-async function updateContributor (req: NextApiRequest, res: NextApiResponse) {
+async function updateMember (req: NextApiRequest, res: NextApiResponse) {
 
   const userId = req.query.userId as string;
   const spaceId = req.query.id as string;
@@ -55,7 +55,7 @@ async function updateContributor (req: NextApiRequest, res: NextApiResponse) {
   res.status(200).json({ ok: true });
 }
 
-async function deleteContributor (req: NextApiRequest, res: NextApiResponse) {
+async function deleteMember (req: NextApiRequest, res: NextApiResponse) {
 
   const requestingUserId = req.session.user.id;
 
