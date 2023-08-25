@@ -2,21 +2,10 @@ import type { ProfileFragment, PublicationMetadataV2Input } from '@lens-protocol
 import { PublicationMainFocus, PublicationMetadataDisplayTypes } from '@lens-protocol/client';
 import { v4 as uuid } from 'uuid';
 
-import { POST } from 'adapters/http';
 import { getUserLocale } from 'lib/utilities/browser';
 
 import { lensClient } from './lensClient';
-
-const uploadToArweave = async (data: any): Promise<string> => {
-  const response = await POST<string>('https://metadata.lenster.xyz', data, {
-    headers: { 'Content-Type': 'application/json' },
-    // remove credentials to bypass CORS error
-    credentials: 'omit'
-  });
-  // Lenster response header content type is text/plain;charset=UTF-8, so we need to json parse it manually
-  const { id } = JSON.parse(response);
-  return id;
-};
+import { uploadToArweave } from './uploadToArweave';
 
 export async function createPostPublication({
   lensProfile,
