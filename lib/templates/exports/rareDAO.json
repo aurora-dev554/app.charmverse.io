@@ -197,7 +197,6 @@
         "reviewedBy": null,
         "reviewedAt": null,
         "publishToLens": null,
-        "lensPostLink": null,
         "fields": {
           "properties": {
             "__authors": [
