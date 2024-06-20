@@ -6,23 +6,19 @@ import { Construct } from 'constructs';
 
 const domain = 'charmverse.co';
 
-export type DeployStackProps = {
-  scope: Construct;
-  id: string;
-  props?: StackProps;
-}
+type CustomOptions = { options?: elasticbeanstalk.CfnEnvironment.OptionSettingProperty[] };
 
-export class BaseCdkDeployStack extends Stack {
-  constructor({scope, id, props, options = []}: DeployStackProps & {  options?: elasticbeanstalk.CfnEnvironment.OptionSettingProperty[]}) {
+export class StagingStack extends Stack {
+  constructor(scope: Construct, id: string, props: StackProps, { options = [] }: CustomOptions) {
     super(scope, id, props);
 
     const webAppZipArchive = new s3assets.Asset(this, 'WebAppZip', {
       path: `${__dirname}/../deploy.zip`
     });
     // Create a ElasticBeanStalk app. - must be 40 characters or less
-    const appName = sanitizeAppName('stg-charmverse-' + process.env.STAGE);
+    const appName = sanitizeAppName(id);
 
-    const deploymentDomain = `${process.env.STAGE || ''}.${domain}`;
+    const deploymentDomain = `${appName}.${domain}`;
 
     const ebApp = new elasticbeanstalk.CfnApplication(this, 'Application', {
       applicationName: appName
@@ -115,7 +111,7 @@ export class BaseCdkDeployStack extends Stack {
       {
         namespace: 'aws:autoscaling:launchconfiguration',
         optionName: 'EC2KeyName',
-        value: 'stg-permission-api'
+        value: 'northshore-webapp'
       },
       {
         namespace: 'aws:autoscaling:asg',
