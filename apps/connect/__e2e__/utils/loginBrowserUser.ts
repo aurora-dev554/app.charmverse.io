@@ -1,6 +1,6 @@
 import type { Page as BrowserPage } from '@playwright/test';
 
-import { connectApiHost } from 'config/constants';
+import { connectApiHost } from '@root/config/constants';
 
 export async function loginBrowserUser({
   browserPage,
