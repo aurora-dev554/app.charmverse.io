@@ -20,8 +20,7 @@ export function SearchFarcasterUser({
   const [searchTerm, setSearchTerm] = useState<string>('');
   const debouncedGetPublicSpaces = useMemo(() => {
     return debounce((_searchTerm: string) => {
-      const connectApiClient = new ConnectApiClient();
-      connectApiClient
+      new ConnectApiClient()
         .getFarcasterUsersByUsername(_searchTerm)
         .then((_farcasterProfiles) => {
           if (_farcasterProfiles.length) {
