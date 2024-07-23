@@ -3,9 +3,7 @@ import { Experimental_CssVarsProvider as CssVarsProvider } from '@mui/material/s
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v14-appRouter';
 import type { ReactNode } from 'react';
 
-import theme from 'theme/theme';
-
-export function AppProviders({ children }: { children: ReactNode }) {
+export function AppProviders({ children, theme }: { children: ReactNode; theme: any }) {
   return (
     <AppRouterCacheProvider>
       <CssVarsProvider theme={theme} defaultColorScheme='dark'>

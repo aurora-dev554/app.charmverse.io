@@ -4,7 +4,7 @@ import { log } from '@charmverse/core/log';
 import { loginWithFarcaster } from '@root/lib/farcaster/loginWithFarcaster';
 import * as yup from 'yup';
 
-import { actionClient } from 'lib/actions/actionClient';
+import { actionClient } from '../actions/actionClient';
 
 export const loginWithFarcasterAction = actionClient
   .metadata({ actionName: 'login' })

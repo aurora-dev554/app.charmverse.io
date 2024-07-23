@@ -5,7 +5,7 @@ import { createSafeActionClient } from 'next-safe-action';
 import { yupAdapter } from 'next-safe-action/adapters/yup';
 import * as yup from 'yup';
 
-import { getSession } from 'lib/session/getSession';
+import { getSession } from '../session/getSession';
 
 import { handleReturnedServerError, handleServerErrorLog } from './onError';
 

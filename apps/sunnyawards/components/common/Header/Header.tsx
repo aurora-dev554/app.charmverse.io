@@ -1,29 +1,39 @@
 'use client';
 
 import { log } from '@charmverse/core/log';
+import { Avatar } from '@connect-shared/components/common/Avatar';
+import { useDarkTheme } from '@connect-shared/hooks/useDarkTheme';
+import { revalidatePathAction } from '@connect-shared/lib/actions/revalidatePathAction';
+import type { LoggedInUser } from '@connect-shared/lib/profile/getCurrentUserAction';
+import { logoutAction } from '@connect-shared/lib/session/logoutAction';
 import type { StatusAPIResponse as FarcasterBody } from '@farcaster/auth-kit';
 import { Box, Container, IconButton, Menu, MenuItem, Toolbar, AppBar } from '@mui/material';
-import { ConnectApiClient } from 'apiClient/apiClient';
+import { useDatadogLogger } from '@root/hooks/useDatadogLogger';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useAction } from 'next-safe-action/hooks';
 import type { MouseEvent } from 'react';
 import { useState } from 'react';
 
-import { Avatar } from 'components/common/Avatar';
-import { InstallAppMenuItem } from 'components/layout/components/InstallAppMenuItem';
-import { useDarkTheme } from 'hooks/useDarkTheme';
-import { actionRevalidatePath } from 'lib/actions/revalidatePath';
-import type { LoggedInUser } from 'lib/profile/interfaces';
-
-export function NavBar({ user }: { user: LoggedInUser | null | undefined }) {
+export function Header({ user }: { user: LoggedInUser | null }) {
   const path = usePathname();
   const router = useRouter();
+
+  useDatadogLogger({ service: 'sunnyawards-browser', userId: user?.id });
   useDarkTheme();
-
   const farcasterDetails = user?.farcasterUser?.account as Required<FarcasterBody> | undefined;
-
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
+
+  const { execute: logoutUser } = useAction(logoutAction, {
+    onSuccess: async () => {
+      await revalidatePathAction();
+      router.push('/');
+    },
+    onError(err) {
+      log.error('Error on logout', { error: err.error.serverError });
+    }
+  });
 
   const handleOpenUserMenu = (event: MouseEvent<HTMLElement>) => {
     setAnchorElUser(event.currentTarget);
@@ -31,15 +41,6 @@ export function NavBar({ user }: { user: LoggedInUser | null | undefined }) {
 
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
-  };
-
-  const handleLogout = async () => {
-    const connectApiClient = new ConnectApiClient();
-    await connectApiClient.logout().catch((error) => {
-      log.error('There was an error while trying to signout', { error });
-    });
-    actionRevalidatePath();
-    router.push('/');
   };
 
   return (
@@ -68,9 +69,6 @@ export function NavBar({ user }: { user: LoggedInUser | null | undefined }) {
               <Menu
                 sx={{ mt: 5 }}
                 id='menu-appbar'
-                slotProps={{
-                  paper: { sx: { '.MuiList-root': { pb: 0 }, maxWidth: '250px' } }
-                }}
                 anchorEl={anchorElUser}
                 anchorOrigin={{
                   vertical: 'top',
@@ -88,8 +86,7 @@ export function NavBar({ user }: { user: LoggedInUser | null | undefined }) {
                 <MenuItem>
                   <Link href='/profile'>@{farcasterDetails?.username}</Link>
                 </MenuItem>
-                <MenuItem onClick={handleLogout}>Sign Out</MenuItem>
-                <InstallAppMenuItem>Install</InstallAppMenuItem>
+                <MenuItem onClick={() => logoutUser({})}>Sign Out</MenuItem>
               </Menu>
             </Box>
           )}

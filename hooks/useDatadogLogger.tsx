@@ -4,25 +4,18 @@ import { datadogRum } from '@datadog/browser-rum';
 import { isProdEnv, isStagingEnv } from '@root/config/constants';
 import { useEffect } from 'react';
 
-import { useCurrentSpace } from 'hooks/useCurrentSpace';
-import { useUser } from 'hooks/useUser';
-
 const DD_SITE = 'datadoghq.com';
-const DD_SERVICE = 'webapp-browser';
 
 const appEnv = isStagingEnv ? 'stg' : isProdEnv ? 'prd' : 'dev';
 
-export default function useDatadogLogger() {
-  const { user } = useUser();
-  const { space } = useCurrentSpace();
-
+export function useDatadogLogger({ service, userId, spaceId }: { service: string; spaceId?: string; userId?: string }) {
   // Load DD_LOGS
   useEffect(() => {
     if (env('DD_CLIENT_TOKEN') && isProdEnv) {
       datadogLogs.init({
         clientToken: env('DD_CLIENT_TOKEN'),
         site: DD_SITE,
-        service: DD_SERVICE,
+        service,
         forwardErrorsToLogs: true,
         sessionSampleRate: 100,
         env: appEnv,
@@ -38,7 +31,7 @@ export default function useDatadogLogger() {
         applicationId: env('DD_RUM_APP_ID'),
         clientToken: env('DD_RUM_CLIENT_TOKEN'),
         site: DD_SITE,
-        service: DD_SERVICE,
+        service,
         sampleRate: 100,
         sessionReplaySampleRate: 20,
         trackInteractions: true,
@@ -57,12 +50,12 @@ export default function useDatadogLogger() {
 
   // Load the user id for DD_LOGS & DD_RUM_LOGS
   useEffect(() => {
-    if (user && isProdEnv) {
+    if (userId && isProdEnv) {
       datadogLogs.onReady(() => {
-        datadogLogs.setUser({ id: user.id });
+        datadogLogs.setUser({ id: userId });
       });
       datadogRum.onReady(() => {
-        datadogRum.setUser({ id: user.id });
+        datadogRum.setUser({ id: userId });
       });
     }
 
@@ -70,16 +63,16 @@ export default function useDatadogLogger() {
       datadogLogs.clearUser();
       datadogRum.clearUser();
     };
-  }, [user?.id]);
+  }, [userId]);
 
   // Add space id to context
   useEffect(() => {
-    if (space && isProdEnv) {
+    if (spaceId && isProdEnv) {
       datadogLogs.onReady(() => {
-        datadogLogs.setGlobalContext({ spaceId: space.id });
+        datadogLogs.setGlobalContext({ spaceId });
       });
       datadogRum.onReady(() => {
-        datadogRum.setGlobalContext({ spaceId: space.id });
+        datadogRum.setGlobalContext({ spaceId });
       });
     }
 
@@ -87,5 +80,5 @@ export default function useDatadogLogger() {
       datadogLogs.setGlobalContext({ spaceId: null });
       datadogRum.setGlobalContext({ spaceId: null });
     };
-  }, [space?.id]);
+  }, [spaceId]);
 }

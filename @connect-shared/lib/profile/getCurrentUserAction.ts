@@ -2,8 +2,7 @@
 
 import type { FarcasterUser, User } from '@charmverse/core/prisma';
 import { prisma } from '@charmverse/core/prisma-client';
-
-import { authActionClient } from 'lib/actions/actionClient';
+import { authActionClient } from '@connect-shared/lib/actions/actionClient';
 
 export type LoggedInUser = User & {
   farcasterUser?: FarcasterUser | null;

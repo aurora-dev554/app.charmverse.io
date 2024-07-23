@@ -2,7 +2,7 @@
 
 import { log } from '@charmverse/core/log';
 
-import { authActionClient } from 'lib/actions/actionClient';
+import { authActionClient } from '../actions/actionClient';
 
 export const logoutAction = authActionClient.metadata({ actionName: 'login' }).action(async ({ ctx }) => {
   const userId = ctx.session.user?.id;

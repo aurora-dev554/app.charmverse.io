@@ -5,5 +5,6 @@ export type SessionData = {
 };
 
 export function getIronOptions() {
-  return { ...getIronOptionsRoot(), cookieName: 'sunnyawards-session' };
+  const cookieName = process.env.AUTH_COOKIE || getIronOptionsRoot().cookieName;
+  return { ...getIronOptionsRoot(), cookieName };
 }
