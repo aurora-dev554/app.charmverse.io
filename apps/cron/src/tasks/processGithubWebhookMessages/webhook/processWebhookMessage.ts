@@ -4,7 +4,7 @@ import { prisma } from '@charmverse/core/prisma-client';
 import type { InstallationDeletedEvent, IssuesLabeledEvent, IssuesOpenedEvent } from '@octokit/webhooks-types';
 import type { WebhookMessageProcessResult } from '@root/lib/collabland/webhook/interfaces';
 
-import { createRewardFromIssue } from '../createRewardFromIssue';
+import { createRewardFromIssue } from './createRewardFromIssue';
 
 type GithubWebhookPayload = {
   body: {
