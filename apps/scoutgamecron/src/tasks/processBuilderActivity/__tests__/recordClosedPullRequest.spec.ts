@@ -27,10 +27,10 @@ jest.unstable_mockModule('@packages/github/client', () => ({
 }));
 
 const { getClosedPullRequest } = await import('../getClosedPullRequest');
-const { processClosedPullRequest } = await import('../processClosedPullRequest');
+const { recordClosedPullRequest } = await import('../recordClosedPullRequest');
 const { octokit } = await import('@packages/github/client');
 
-describe('processClosedPullRequest', () => {
+describe('recordClosedPullRequest', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
   });
@@ -56,7 +56,7 @@ describe('processClosedPullRequest', () => {
     });
 
     (getClosedPullRequest as jest.Mock<typeof getClosedPullRequest>).mockResolvedValue({ login: v4() });
-    await processClosedPullRequest({ pullRequest, repo, season: mockSeason });
+    await recordClosedPullRequest({ pullRequest, repo, season: mockSeason });
 
     const githubEvent = await prisma.githubEvent.findFirstOrThrow({
       where: {
@@ -110,7 +110,7 @@ describe('processClosedPullRequest', () => {
 
     (getClosedPullRequest as jest.Mock<typeof getClosedPullRequest>).mockResolvedValue(builder.githubUser);
 
-    await processClosedPullRequest({ pullRequest, repo, season: mockSeason });
+    await recordClosedPullRequest({ pullRequest, repo, season: mockSeason });
 
     const githubEvent = await prisma.githubEvent.findFirstOrThrow({
       where: {
@@ -165,7 +165,7 @@ describe('processClosedPullRequest', () => {
     (getClosedPullRequest as jest.Mock<typeof getClosedPullRequest>).mockResolvedValue({ login: v4() });
 
     for (let i = 0; i < 3; i++) {
-      await processClosedPullRequest({ pullRequest: { ...pullRequest, number: i + 1 }, repo, season: mockSeason });
+      await recordClosedPullRequest({ pullRequest: { ...pullRequest, number: i + 1 }, repo, season: mockSeason });
     }
 
     const strikes = await prisma.builderStrike.findMany({
@@ -226,7 +226,7 @@ describe('processClosedPullRequest', () => {
       title: 'Test PR',
       state: 'CLOSED',
       author: { id: randomLargeInt(), login: username },
-      repository: { id: repoId, nameWithOwner: `${username}/testrepo` },
+      repo: { id: repoId, owner: username, name: 'testrepo' },
       url: `https://github.com/${username}/testrepo/pull/${randomLargeInt()}`
     });
 
@@ -257,9 +257,9 @@ describe('processClosedPullRequest', () => {
 
     (getClosedPullRequest as jest.Mock<typeof getClosedPullRequest>).mockResolvedValue({ login: v4() });
 
-    await processClosedPullRequest({ pullRequest, repo, season: mockSeason });
-    await processClosedPullRequest({ pullRequest, repo, season: mockSeason });
-    await processClosedPullRequest({ pullRequest, repo, season: mockSeason });
+    await recordClosedPullRequest({ pullRequest, repo, season: mockSeason });
+    await recordClosedPullRequest({ pullRequest, repo, season: mockSeason });
+    await recordClosedPullRequest({ pullRequest, repo, season: mockSeason });
 
     const githubEventsCount = await prisma.githubEvent.count({
       where: {

@@ -7,24 +7,26 @@ import type {
 } from '@charmverse/core/prisma-client';
 import { prisma } from '@charmverse/core/prisma-client';
 import { getBonusPartner } from '@packages/scoutgame/bonus';
-import { getWeekFromDate, getWeekStartEnd, streakWindow, isToday, currentSeason } from '@packages/scoutgame/dates';
+import { getWeekFromDate, getStartOfSeason, streakWindow, isToday } from '@packages/scoutgame/dates';
 import { isTruthy } from '@packages/utils/types';
 import { DateTime } from 'luxon';
 
-import type { PullRequest } from './getPullRequests';
+import { gemsValues } from './config';
+import type { PullRequest } from './getBuilderActivity';
 import { getRecentPullRequestsByUser } from './getRecentPullRequestsByUser';
 
 type RepoInput = Pick<GithubRepo, 'defaultBranch'>;
 
 export type MergedPullRequestMeta = Pick<
   PullRequest,
-  'author' | 'number' | 'title' | 'repository' | 'url' | 'createdAt' | 'mergedAt'
+  'author' | 'number' | 'title' | 'repository' | 'url' | 'createdAt' | 'mergedAt' | 'mergeCommit'
 >;
+
 /**
  *
  * @isFirstMergedPullRequest Only used for the seed data generator
  */
-export async function processMergedPullRequest({
+export async function recordMergedPullRequest({
   pullRequest,
   repo,
   season,
@@ -41,7 +43,7 @@ export async function processMergedPullRequest({
     throw new Error('Pull request was not merged');
   }
   const week = getWeekFromDate(now.toJSDate());
-  const { start } = getWeekStartEnd(now.toJSDate());
+  const start = getStartOfSeason(season);
 
   const previousGitEvents = await prisma.githubEvent.findMany({
     where: {
@@ -127,6 +129,7 @@ export async function processMergedPullRequest({
 
     const event = await tx.githubEvent.create({
       data: {
+        commitHash: pullRequest.mergeCommit?.oid,
         pullRequestNumber: pullRequest.number,
         title: pullRequest.title,
         type: 'merged_pull_request',
@@ -161,9 +164,9 @@ export async function processMergedPullRequest({
         : 'regular_pr';
 
       // this is the date the PR was merged, which determines the season/week that it counts as a builder event
-      const pullRequestDate = new Date(pullRequest.mergedAt || 0);
+      const pullRequestDate = new Date(pullRequest.mergedAt!);
       const builderEventDate = pullRequestDate;
-      const gemValue = gemReceiptType === 'first_pr' ? 10 : gemReceiptType === 'third_pr_in_streak' ? 3 : 1;
+      const gemValue = gemsValues[gemReceiptType];
 
       if (builderEventDate >= start.toJSDate()) {
         const existingBuilderEvent = await tx.builderEvent.findFirst({
@@ -188,7 +191,7 @@ export async function processMergedPullRequest({
           const nftPurchaseEvents = await prisma.nFTPurchaseEvent.findMany({
             where: {
               builderNFT: {
-                season: currentSeason,
+                season,
                 builderId: githubUser.builderId
               }
             },
@@ -239,39 +242,11 @@ export async function processMergedPullRequest({
           });
         }
 
-        const thisWeekEvents = previousGitEvents.filter((e) => e.createdAt >= start.toJSDate());
-
-        const gemsCollected = thisWeekEvents.reduce((acc, e) => {
-          if (e.builderEvent?.gemsReceipt?.value && e.builderEvent.createdAt < builderEventDate) {
-            return acc + e.builderEvent.gemsReceipt.value;
-          }
-          return acc;
-        }, gemValue);
-
-        await tx.userWeeklyStats.upsert({
-          where: {
-            userId_week: {
-              userId: githubUser.builderId,
-              week
-            }
-          },
-          create: {
-            userId: githubUser.builderId,
-            week,
-            season,
-            gemsCollected
-          },
-          update: {
-            gemsCollected
-          }
-        });
         log.info('Recorded a merged PR', {
           eventId: event.id,
           userId: githubUser.builderId,
           week,
-          url: pullRequest.url,
-          eventCount: thisWeekEvents.length + 1,
-          gemsCollected
+          url: pullRequest.url
         });
       }
     }

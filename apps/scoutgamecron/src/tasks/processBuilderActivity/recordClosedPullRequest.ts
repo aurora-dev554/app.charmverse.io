@@ -5,8 +5,8 @@ import { octokit } from '@packages/github/client';
 import { isTruthy } from '@packages/utils/types';
 import { v4 as uuid } from 'uuid';
 
+import type { PullRequest } from './getBuilderActivity';
 import { getClosedPullRequest } from './getClosedPullRequest';
-import type { PullRequest } from './getPullRequests';
 
 type RepoInput = Pick<GithubRepo, 'owner' | 'name'>;
 
@@ -15,7 +15,7 @@ export type ClosedPullRequestMeta = Pick<
   'author' | 'number' | 'title' | 'repository' | 'url' | 'createdAt' | 'closedAt'
 >;
 
-export async function processClosedPullRequest({
+export async function recordClosedPullRequest({
   pullRequest,
   season,
   repo,

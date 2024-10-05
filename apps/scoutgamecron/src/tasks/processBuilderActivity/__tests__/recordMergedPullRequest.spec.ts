@@ -19,10 +19,10 @@ jest.unstable_mockModule('../getRecentPullRequestsByUser', () => ({
   getRecentPullRequestsByUser: jest.fn()
 }));
 
-const { processMergedPullRequest } = await import('../processMergedPullRequest');
+const { recordMergedPullRequest } = await import('../recordMergedPullRequest');
 const { getRecentPullRequestsByUser } = await import('../getRecentPullRequestsByUser');
 
-describe('processMergedPullRequest', () => {
+describe('recordMergedPullRequest', () => {
   beforeEach(() => {
     jest.resetAllMocks();
   });
@@ -31,7 +31,7 @@ describe('processMergedPullRequest', () => {
     jest.resetAllMocks();
   });
 
-  it('should create builder events, gems receipts and update weekly stats for a first merged pull request', async () => {
+  it('should create builder events and gems receipts for a first merged pull request', async () => {
     const repoId = randomLargeInt();
     const username = v4();
 
@@ -64,7 +64,7 @@ describe('processMergedPullRequest', () => {
 
     (getRecentPullRequestsByUser as jest.Mock<typeof getRecentPullRequestsByUser>).mockResolvedValue([]);
 
-    await processMergedPullRequest({ pullRequest, repo, season: currentSeason });
+    await recordMergedPullRequest({ pullRequest, repo, season: currentSeason });
 
     const githubEvent = await prisma.githubEvent.findFirst({
       where: {
@@ -93,14 +93,6 @@ describe('processMergedPullRequest', () => {
 
     expect(gemsReceipt).toBeDefined();
 
-    const builderWeeklyStats = await prisma.userWeeklyStats.findFirstOrThrow({
-      where: {
-        userId: builder.id
-      }
-    });
-
-    expect(builderWeeklyStats.gemsCollected).toBe(10);
-
     const builderActivities = await prisma.scoutGameActivity.count({
       where: {
         userId: builder.id,
@@ -124,7 +116,7 @@ describe('processMergedPullRequest', () => {
     expect(scoutActivities).toBe(1);
   });
 
-  it('should create builder events, gems receipts and update weekly stats for a regular merged pull request', async () => {
+  it('should create builder events and gems receipts for a regular merged pull request', async () => {
     const builder = await mockBuilder();
 
     const repo = await mockRepo();
@@ -152,7 +144,7 @@ describe('processMergedPullRequest', () => {
       mockPullRequest()
     ]);
 
-    await processMergedPullRequest({ pullRequest, repo, season: currentSeason });
+    await recordMergedPullRequest({ pullRequest, repo, season: currentSeason });
 
     const githubEvent = await prisma.githubEvent.findFirst({
       where: {
@@ -181,14 +173,6 @@ describe('processMergedPullRequest', () => {
 
     expect(gemsReceipt).toBeDefined();
 
-    const builderWeeklyStats = await prisma.userWeeklyStats.findFirstOrThrow({
-      where: {
-        userId: builder.id
-      }
-    });
-
-    expect(builderWeeklyStats.gemsCollected).toBe(1);
-
     const builderActivities = await prisma.scoutGameActivity.count({
       where: {
         userId: builder.id,
@@ -210,7 +194,7 @@ describe('processMergedPullRequest', () => {
     expect(scoutActivities).toBe(1);
   });
 
-  it('should create builder events, gems receipts and update weekly stats for a 3 merged PR streak', async () => {
+  it('should create builder events and gems receipts for a 3 merged PR streak', async () => {
     const builder = await mockBuilder();
     const repo = await mockRepo();
     const scout = await mockScout();
@@ -236,7 +220,7 @@ describe('processMergedPullRequest', () => {
     ]);
 
     // record a builder event for the last week PR, use a different date so that it creates a builder event for the last week
-    await processMergedPullRequest({
+    await recordMergedPullRequest({
       pullRequest: lastWeekPr,
       repo,
       season: currentSeason,
@@ -250,7 +234,7 @@ describe('processMergedPullRequest', () => {
       author: builder.githubUser
     });
 
-    await processMergedPullRequest({ pullRequest: pullRequest2, repo, season: currentSeason, now });
+    await recordMergedPullRequest({ pullRequest: pullRequest2, repo, season: currentSeason, now });
 
     const pullRequest3 = mockPullRequest({
       createdAt: now.toISO(),
@@ -259,7 +243,7 @@ describe('processMergedPullRequest', () => {
       author: builder.githubUser
     });
 
-    await processMergedPullRequest({ pullRequest: pullRequest3, repo, season: currentSeason, now });
+    await recordMergedPullRequest({ pullRequest: pullRequest3, repo, season: currentSeason, now });
 
     const gemsReceipts = await prisma.gemsReceipt.findMany({
       where: {
@@ -277,18 +261,6 @@ describe('processMergedPullRequest', () => {
     });
 
     expect(gemsReceipt).toBeDefined();
-
-    const builderWeeklyStats = await prisma.userWeeklyStats.findFirstOrThrow({
-      where: {
-        userId: builder.id
-      },
-      orderBy: {
-        week: 'desc'
-      }
-    });
-
-    // The total is 4 because the first PR is from a previous week, but the 3rd PR counts as a streak, so 3 + 1 = 4
-    expect(builderWeeklyStats.gemsCollected).toBe(4);
 
     const builderActivities = await prisma.scoutGameActivity.count({
       where: {
@@ -329,7 +301,7 @@ describe('processMergedPullRequest', () => {
     ]);
 
     // record a builder event for the last week PR, use a different date so that it creates a builder event for the last week
-    await processMergedPullRequest({
+    await recordMergedPullRequest({
       pullRequest: lastWeekPr,
       repo,
       season: currentSeason,
@@ -343,7 +315,7 @@ describe('processMergedPullRequest', () => {
       author: builder.githubUser
     });
 
-    await processMergedPullRequest({ pullRequest: pullRequest2, repo, season: currentSeason, now });
+    await recordMergedPullRequest({ pullRequest: pullRequest2, repo, season: currentSeason, now });
 
     const gemsReceipts = await prisma.gemsReceipt.findMany({
       where: {
@@ -374,7 +346,7 @@ describe('processMergedPullRequest', () => {
     ]);
 
     // record a builder event for the last week PR, use a different date so that it creates a builder event for the last week
-    await processMergedPullRequest({
+    await recordMergedPullRequest({
       pullRequest: lastWeekPr,
       repo,
       season: currentSeason,
@@ -388,7 +360,7 @@ describe('processMergedPullRequest', () => {
       author: builder.githubUser
     });
 
-    await processMergedPullRequest({ pullRequest: pullRequest2, repo: repo2, season: currentSeason, now });
+    await recordMergedPullRequest({ pullRequest: pullRequest2, repo: repo2, season: currentSeason, now });
 
     const gemsReceipts = await prisma.gemsReceipt.findMany({
       where: {
@@ -422,11 +394,11 @@ describe('processMergedPullRequest', () => {
     });
     (getRecentPullRequestsByUser as jest.Mock<typeof getRecentPullRequestsByUser>).mockResolvedValue([]);
 
-    await processMergedPullRequest({ pullRequest, repo, season: currentSeason });
+    await recordMergedPullRequest({ pullRequest, repo, season: currentSeason });
 
-    await processMergedPullRequest({ pullRequest, repo, season: currentSeason });
+    await recordMergedPullRequest({ pullRequest, repo, season: currentSeason });
 
-    await processMergedPullRequest({ pullRequest, repo, season: currentSeason });
+    await recordMergedPullRequest({ pullRequest, repo, season: currentSeason });
 
     const builderEvents = await prisma.builderEvent.count({
       where: {
@@ -490,7 +462,7 @@ describe('processMergedPullRequest', () => {
 
     (getRecentPullRequestsByUser as jest.Mock<typeof getRecentPullRequestsByUser>).mockResolvedValue([]);
 
-    await processMergedPullRequest({ pullRequest, repo, season: currentSeason });
+    await recordMergedPullRequest({ pullRequest, repo, season: currentSeason });
 
     const builderEvents = await prisma.builderEvent.findMany({
       where: {
