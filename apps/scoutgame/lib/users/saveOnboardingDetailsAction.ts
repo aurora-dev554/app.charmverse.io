@@ -8,7 +8,7 @@ import { generateUserPath } from './generateUserPath';
 import { saveOnboardingDetailsSchema } from './saveOnboardingDetailsSchema';
 
 export const saveOnboardingDetailsAction = authActionClient
-  .metadata({ actionName: 'terms-of-service' })
+  .metadata({ actionName: 'save-onboarding-details' })
   .schema(saveOnboardingDetailsSchema)
   .action(async ({ parsedInput, ctx }) => {
     const userId = ctx.session.scoutId;
