@@ -3,55 +3,57 @@ import { prisma } from '@charmverse/core/prisma-client';
 import type { ISOWeek } from '@packages/scoutgame/dates';
 import { currentSeason, getCurrentWeek } from '@packages/scoutgame/dates';
 
-import { incrementPointsEarnedStats } from './updatePointsEarned';
+import { incrementPointsEarnedStats } from '../updatePointsEarned';
 
-export async function sendPoints({
+export async function sendPointsForSocialQuest({
   builderId,
   season = currentSeason,
   week = getCurrentWeek(),
   points,
-  description,
-  earnedAs,
-  claimed,
-  hideFromNotifications = false,
+  type,
   tx
 }: {
+  type: string;
   builderId: string;
   points: number;
   season?: ISOWeek;
   week?: ISOWeek;
-  description: string;
-  claimed: boolean;
-  earnedAs?: 'builder' | 'scout';
-  hideFromNotifications?: boolean;
   tx?: Prisma.TransactionClient;
 }) {
   async function txHandler(_tx: Prisma.TransactionClient) {
-    await _tx.builderEvent.create({
+    await _tx.scoutSocialQuest.create({
       data: {
-        builderId,
-        type: 'misc_event',
-        week,
-        season,
-        description,
-        pointsReceipts: {
+        type,
+        user: {
+          connect: {
+            id: builderId
+          }
+        },
+        event: {
           create: {
-            claimedAt: claimed ? new Date() : null,
-            value: points,
-            recipientId: builderId,
-            activities: hideFromNotifications
-              ? undefined
-              : {
+            builderId,
+            type: 'social_quest',
+            week,
+            season,
+            pointsReceipts: {
+              create: {
+                claimedAt: new Date(),
+                value: points,
+                recipientId: builderId,
+                activities: {
                   create: {
                     type: 'points',
                     userId: builderId,
-                    recipientType: !earnedAs ? 'scout' : earnedAs
+                    recipientType: 'builder'
                   }
                 }
+              }
+            }
           }
         }
       }
     });
+
     await _tx.scout.update({
       where: {
         id: builderId
@@ -63,15 +65,12 @@ export async function sendPoints({
       }
     });
 
-    if (earnedAs) {
-      await incrementPointsEarnedStats({
-        season,
-        userId: builderId,
-        builderPoints: earnedAs === 'builder' ? points : 0,
-        scoutPoints: earnedAs === 'scout' ? points : 0,
-        tx: _tx
-      });
-    }
+    await incrementPointsEarnedStats({
+      season,
+      userId: builderId,
+      builderPoints: points,
+      tx: _tx
+    });
   }
 
   if (tx) {
