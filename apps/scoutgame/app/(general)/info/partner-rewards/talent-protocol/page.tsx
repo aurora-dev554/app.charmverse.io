@@ -1,6 +1,5 @@
+import { TalentProtocolPage } from '@packages/scoutgame-ui/components/info/partner-rewards/TalentProtocolPage';
 import type { Metadata } from 'next';
-
-import { TalentProtocolPage } from 'components/info/partner-rewards/TalentProtocolPage';
 
 export const metadata: Metadata = {
   title: 'Talent Protocol Partner Rewards'

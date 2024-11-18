@@ -1,6 +1,5 @@
+import { OptimismSupersimPage } from '@packages/scoutgame-ui/components/info/partner-rewards/OptimismSupersimPage';
 import type { Metadata } from 'next';
-
-import { OptimismSupersimPage } from 'components/info/partner-rewards/OptimismSupersimPage';
 
 export const metadata: Metadata = {
   title: 'Optimism Supersim Partner Rewards'

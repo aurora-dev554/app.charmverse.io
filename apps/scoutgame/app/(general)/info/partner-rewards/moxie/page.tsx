@@ -1,6 +1,5 @@
+import { MoxiePage } from '@packages/scoutgame-ui/components/info/partner-rewards/MoxiePage';
 import type { Metadata } from 'next';
-
-import { MoxiePage } from 'components/info/partner-rewards/MoxiePage';
 
 export const metadata: Metadata = {
   title: 'Moxie Partner Rewards'

@@ -1,6 +1,5 @@
+import { LitProtocolPage } from '@packages/scoutgame-ui/components/info/partner-rewards/LitProtocolPage';
 import type { Metadata } from 'next';
-
-import { LitProtocolPage } from 'components/info/partner-rewards/LitProtocolPage';
 
 export const metadata: Metadata = {
   title: 'Lit Protocol Partner Rewards'

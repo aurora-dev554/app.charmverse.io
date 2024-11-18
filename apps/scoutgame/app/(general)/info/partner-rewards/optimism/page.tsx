@@ -1,6 +1,5 @@
+import { OptimismPage } from '@packages/scoutgame-ui/components/info/partner-rewards/OptimismPage';
 import type { Metadata } from 'next';
-
-import { OptimismPage } from 'components/info/partner-rewards/OptimismPage';
 
 export const metadata: Metadata = {
   title: 'Optimism Partner Rewards'

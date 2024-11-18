@@ -1,6 +1,5 @@
+import { BuildersPage } from '@packages/scoutgame-ui/components/info/pages/BuildersPage';
 import type { Metadata } from 'next';
-
-import { BuildersPage } from 'components/info/pages/BuildersPage';
 
 export const metadata: Metadata = {
   title: 'Builders'

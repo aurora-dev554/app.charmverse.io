@@ -1,9 +1,6 @@
-import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import { Container, Stack } from '@mui/material';
+import { SidebarInfo } from '@packages/scoutgame-ui/components/info/components/SidebarInfo';
 import type { ReactNode } from 'react';
-
-import { ScrollButton } from 'components/common/DocumentPageContainer/components/ScrollButton';
-import { SidebarInfo } from 'components/info/components/SidebarInfo';
 
 export default async function Layout({
   children
