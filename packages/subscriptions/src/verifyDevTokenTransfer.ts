@@ -1,26 +1,18 @@
-import { prisma } from '@charmverse/core/prisma-client';
-import { getPublicClient } from '@packages/blockchain/getPublicClient';
+import { getPublicClient } from '@packages/lib/blockchain/publicClient';
 import { verifyMessage } from 'viem';
 import { base } from 'viem/chains';
 
 const recipientAddress = '0x84a94307CD0eE34C8037DfeC056b53D7004f04a0';
 const devTokenAddress = '0x047157cffb8841a64db93fd4e29fa3796b78466c';
 
-export type CreateSpaceContributionRequest = {
+export async function verifyDevTokenTransfer(payload: {
   hash: string;
   walletAddress: string;
   paidTokenAmount: string;
   signature: string;
   message: string;
-};
-
-export async function createSpaceContribution(
-  payload: CreateSpaceContributionRequest & {
-    spaceId: string;
-    userId: string;
-  }
-) {
-  const { hash, walletAddress, paidTokenAmount, spaceId, userId, signature, message } = payload;
+}) {
+  const { hash, walletAddress, paidTokenAmount, signature, message } = payload;
 
   // Verify the signature first
   const recoveredAddress = await verifyMessage({
@@ -78,19 +70,4 @@ export async function createSpaceContribution(
   if (!transferLog || transferLog.args.value !== BigInt(paidTokenAmount)) {
     throw new Error('Transfer amount does not match paid token amount');
   }
-
-  const spaceContribution = await prisma.spaceSubscriptionContribution.create({
-    data: {
-      spaceId,
-      walletAddress,
-      devTokenAmount: paidTokenAmount,
-      decentPayload: {},
-      decentStatus: 'success',
-      chainId: base.id,
-      txHash: hash.toLowerCase() as `0x${string}`,
-      userId
-    }
-  });
-
-  return spaceContribution;
 }
