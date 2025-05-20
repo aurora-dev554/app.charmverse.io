@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import ConfirmDeleteModal from 'components/common/Modal/ConfirmDeleteModal';
 
 const subscriptionCancellationDetails = {
-  first: 'If you use the Free Edition, the following changes will apply: ',
+  first: 'If you use the Public Edition, the following changes will apply: ',
   list: [
     'All content will be public and shared on the web',
     'Custom roles will no longer apply',
@@ -20,17 +20,17 @@ const subscriptionCancellationDetails = {
 type Props = {
   isOpen: boolean;
   onClose: () => void;
-  onConfirmDowngrade: () => void;
+  onConfirm: () => void;
   disabled: boolean;
 };
-export function ConfirmFreeDowngradeModal({ isOpen, onClose, onConfirmDowngrade, disabled }: Props) {
+export function ConfirmFreeTierModal({ isOpen, onClose, onConfirm, disabled }: Props) {
   return (
     <ConfirmDeleteModal
-      title='Confirm Free Edition downgrade'
+      title='Confirm Public Edition'
       size='large'
       open={isOpen}
-      buttonText='Downgrade to Free Edition'
-      secondaryButtonText='Keep current plan'
+      buttonText='Switch to Public Edition'
+      secondaryButtonText='Cancel'
       question={
         <>
           <Typography>{subscriptionCancellationDetails.first}</Typography>
@@ -44,7 +44,7 @@ export function ConfirmFreeDowngradeModal({ isOpen, onClose, onConfirmDowngrade,
           <Typography>{subscriptionCancellationDetails.last}</Typography>
         </>
       }
-      onConfirm={onConfirmDowngrade}
+      onConfirm={onConfirm}
       onClose={onClose}
       disabled={disabled}
     />
